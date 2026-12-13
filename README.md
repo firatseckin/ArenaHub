@@ -1,0 +1,62 @@
+# ArenaHub – E-Spor Turnuva Yönetim Sistemi
+
+Nesne Tabanlı Programlama dersi dönem projesi. E-spor turnuvalarının lig ve eleme formatında oluşturulup yönetildiği, maç sonuçlarının girildiği ve yapay zekâ ile maç özetleri üretilen bir masaüstü uygulaması.
+
+**Öğrenci:** Fırat Seçkin — 250541042
+
+## Özellikler
+
+- Oyun, takım ve oyuncu yönetimi (ekle / listele / güncelle / sil)
+- Lig ve eleme (4 / 8 / 16 takım) formatında turnuva oluşturma
+- Otomatik fikstür üretimi
+- Maç sonucu girişi, otomatik puan tablosu ve eleme turu ilerletme
+- **AI Spiker:** girilen maç sonucundan yapay zekâ ile Türkçe maç özeti
+- Takım istatistik grafikleri, puan tablosunu PDF olarak dışa aktarma
+
+## Kullanılan Teknolojiler
+
+| Alan | Teknoloji |
+|---|---|
+| Dil / Ortam | C#, .NET 10, Visual Studio 2026 |
+| Arayüz | Windows Forms + DevExpress |
+| Veritabanı | SQLite + Entity Framework Core |
+| Yapay zekâ | Google Gemini API (HttpClient) |
+| Sürüm kontrolü | Git & GitHub |
+
+## Mimari
+
+Proje katmanlı mimari ile geliştirilmektedir:
+
+```
+src/
+├── ArenaHub.Entities     → Varlık sınıfları (Oyun, Takım, Oyuncu, Turnuva, Maç…)
+├── ArenaHub.DataAccess   → EF Core DbContext ve generic repository
+├── ArenaHub.Business     → İş kuralları, fikstür üretimi, AI servisi
+└── ArenaHub.UI           → DevExpress arayüzü (Windows Forms)
+```
+
+Bağımlılık yönü: `UI → Business → DataAccess → Entities`
+
+## Kurulum ve Çalıştırma
+
+1. Visual Studio 2026 ve .NET 10 SDK kurulu olmalıdır.
+2. DevExpress WinForms bileşenleri kurulu olmalıdır (30 günlük deneme: https://www.devexpress.com/products/try/).
+3. Repoyu klonlayın:
+   ```
+   git clone https://github.com/firatseckin/ArenaHub.git
+   ```
+4. `ArenaHub.slnx` dosyasını Visual Studio ile açın, `ArenaHub.UI` projesini başlangıç projesi yapıp çalıştırın.
+
+## Yol Haritası
+
+- [x] Proje iskeleti ve katmanlı yapı
+- [ ] Varlık sınıfları ve veritabanı
+- [ ] Oyun / Takım / Oyuncu ekranları
+- [ ] Turnuva oluşturma ve fikstür
+- [ ] Maç sonuçları ve puan tablosu
+- [ ] AI Spiker
+- [ ] Grafikler ve PDF rapor
+
+## Yapay Zekâ Araçlarının Kullanımı
+
+Bu projenin geliştirilmesinde kod yardımı için yapay zekâ araçlarından (Claude) yararlanılmıştır. Ayrıntılar proje raporunda belirtilmiştir.
