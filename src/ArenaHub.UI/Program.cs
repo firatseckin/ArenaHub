@@ -1,4 +1,6 @@
+using ArenaHub.Business;
 using DevExpress.LookAndFeel;
+using DevExpress.XtraEditors;
 
 namespace ArenaHub.UI;
 
@@ -16,6 +18,21 @@ static class Program
         // Kullanıcı Ribbon'daki "Görünüm" sekmesinden temayı değiştirebilir.
         UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI, SkinSvgPalette.WXI.Darkness);
 
-        Application.Run(new AnaForm());
+        VeritabaniOzeti ozet;
+        try
+        {
+            ozet = VeritabaniServisi.Hazirla();
+        }
+        catch (Exception ex)
+        {
+            XtraMessageBox.Show(
+                "Veritabanı hazırlanamadı, uygulama kapatılacak.\n\nAyrıntı: " + ex.Message,
+                "ArenaHub", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        var anaForm = new AnaForm();
+        anaForm.VeritabaniDurumunuGoster(ozet);
+        Application.Run(anaForm);
     }
 }

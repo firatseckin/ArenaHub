@@ -47,10 +47,22 @@ Bağımlılık yönü: `UI → Business → DataAccess → Entities`
    ```
 4. `ArenaHub.slnx` dosyasını Visual Studio ile açın, `ArenaHub.UI` projesini başlangıç projesi yapıp çalıştırın.
 
+## Veritabanı
+
+- SQLite veritabanı (`arenahub.db`) ilk çalıştırmada uygulama klasöründe otomatik oluşturulur ve örnek veriyle doldurulur: 3 oyun, 24 takım, 120 oyuncu. Ayrı bir kurulum gerekmez.
+- Şema EF Core migration'larıyla yönetilir (`src/ArenaHub.DataAccess/Migrations`). Yeni migration eklemek için:
+  ```
+  dotnet tool restore
+  dotnet tool run dotnet-ef migrations add <Ad> --project src/ArenaHub.DataAccess --startup-project src/ArenaHub.DataAccess --output-dir Migrations
+  ```
+- Tablolar: Oyunlar, Takimlar, Oyuncular, Turnuvalar (Lig ve Eleme tek tabloda), TurnuvaTakimlari (çoka-çok), Maclar.
+
+> Örnek verideki takım ve oyuncu isimleri gerçek takımlara gönderme yapan kurgusal isimlerdir, hiçbir kurumla bağlantısı yoktur.
+
 ## Yol Haritası
 
 - [x] Proje iskeleti ve katmanlı yapı
-- [ ] Varlık sınıfları ve veritabanı
+- [x] Varlık sınıfları ve veritabanı
 - [ ] Oyun / Takım / Oyuncu ekranları
 - [ ] Turnuva oluşturma ve fikstür
 - [ ] Maç sonuçları ve puan tablosu

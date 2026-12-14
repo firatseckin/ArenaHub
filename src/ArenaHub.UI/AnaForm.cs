@@ -1,3 +1,4 @@
+using ArenaHub.Business;
 using DevExpress.Images;
 using DevExpress.XtraBars;
 using DevExpress.XtraBars.Ribbon;
@@ -16,6 +17,17 @@ public partial class AnaForm : RibbonForm
         InitializeComponent();
         bsiTarih.Caption = DateTime.Now.ToString("dd MMMM yyyy, dddd");
         SimgeleriYukle();
+    }
+
+    /// <summary>Durum çubuğunda veritabanındaki kayıt sayılarını gösterir.</summary>
+    public void VeritabaniDurumunuGoster(VeritabaniOzeti ozet)
+    {
+        bsiDurum.Caption =
+            $"Hazır  •  {ozet.OyunSayisi} oyun, {ozet.TakimSayisi} takım, " +
+            $"{ozet.OyuncuSayisi} oyuncu, {ozet.TurnuvaSayisi} turnuva";
+
+        if (ozet.OrnekVeriEklendi)
+            bsiDurum.Caption += "  •  örnek veri eklendi";
     }
 
     /// <summary>
