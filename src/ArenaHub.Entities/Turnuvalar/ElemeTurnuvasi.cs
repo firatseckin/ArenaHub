@@ -71,8 +71,15 @@ public class ElemeTurnuvasi : Turnuva
             throw new DogrulamaHatasi("Eleme maçında beraberlik olamaz, bir takım kazanmalı.");
     }
 
+    public override string TurAdi(int tur)
+    {
+        // Katılımcılar yüklenmediyse takım sayısı ilk turdaki maç sayısından bulunur.
+        int toplamTakim = Katilimcilar.Count > 0 ? Katilimcilar.Count : Maclar.Count(m => m.Tur == 1) * 2;
+        return TurAdiniBul(tur, toplamTakim);
+    }
+
     /// <summary>Turun adını verir: Final, Yarı Final, Çeyrek Final, Son 16.</summary>
-    public static string TurAdi(int tur, int toplamTakim)
+    public static string TurAdiniBul(int tur, int toplamTakim)
     {
         int kalanTakim = toplamTakim >> (tur - 1);
         return kalanTakim switch

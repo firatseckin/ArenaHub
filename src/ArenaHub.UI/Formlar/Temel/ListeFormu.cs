@@ -12,7 +12,7 @@ namespace ArenaHub.UI.Formlar;
 /// altında arama panelli DevExpress tablosu. Türeyen formlar yalnızca sütunlarını ve
 /// Yukle / YeniKayit / SeciliyiDuzenle / SeciliyiSil metotlarını yazar.
 /// </summary>
-public class ListeFormu : XtraForm
+public class ListeFormu : XtraForm, IYenilenebilir
 {
     public ListeFormu()
     {
@@ -35,37 +35,31 @@ public class ListeFormu : XtraForm
         {
             var vurus = Gorunum.CalcHitInfo(Izgara.PointToClient(MousePosition));
             if (vurus.InRow && Gorunum.IsDataRow(vurus.RowHandle))
-                Guvenli(SeciliyiDuzenle);
+                Guvenli(SatiraCiftTiklandi);
         };
         Gorunum.KeyDown += (_, e) =>
         {
             if (e.KeyCode == Keys.Delete)
                 Guvenli(SeciliyiSil);
             else if (e.KeyCode == Keys.Enter)
-                Guvenli(SeciliyiDuzenle);
+                Guvenli(SatiraCiftTiklandi);
         };
 
-        var ustPanel = new PanelControl { Dock = DockStyle.Top, Height = 52, BorderStyle = BorderStyles.NoBorder };
-        int x = 8;
-        BtnYeni = Buton(ustPanel, "Yeni", Simgeler.Ekle, ref x);
-        BtnDuzenle = Buton(ustPanel, "Düzenle", Simgeler.Duzenle, ref x);
-        BtnSil = Buton(ustPanel, "Sil", Simgeler.Sil, ref x);
-        BtnYenile = Buton(ustPanel, "Yenile", Simgeler.Yenile, ref x);
-
-        BtnYeni.Click += (_, _) => Guvenli(YeniKayit);
-        BtnDuzenle.Click += (_, _) => Guvenli(SeciliyiDuzenle);
-        BtnSil.Click += (_, _) => Guvenli(SeciliyiSil);
-        BtnYenile.Click += (_, _) => Guvenli(VerileriYenile);
+        _ustPanel = new PanelControl { Dock = DockStyle.Top, Height = 52, BorderStyle = BorderStyles.NoBorder };
+        BtnYeni = ButonEkle("Yeni", Simgeler.Ekle, YeniKayit);
+        BtnDuzenle = ButonEkle("Düzenle", Simgeler.Duzenle, SeciliyiDuzenle);
+        BtnSil = ButonEkle("Sil", Simgeler.Sil, SeciliyiSil);
+        BtnYenile = ButonEkle("Yenile", Simgeler.Yenile, VerileriYenile);
 
         // Sıra önemli: önce Fill, sonra Top eklenir ki üst panel tablonun üstüne yerleşsin.
         Controls.Add(Izgara);
-        Controls.Add(ustPanel);
+        Controls.Add(_ustPanel);
 
         Load += (_, _) => Guvenli(VerileriYenile);
     }
 
-    /// <summary>Bu ekranda kayıt eklenince, değişince ya da silinince tetiklenir.</summary>
-    public event EventHandler? VeriDegisti;
+    private readonly PanelControl _ustPanel;
+    private int _sonrakiButonX = 8;
 
     protected GridControl Izgara { get; }
 
@@ -107,6 +101,9 @@ public class ListeFormu : XtraForm
     {
     }
 
+    /// <summary>Satıra çift tıklanınca ya da Enter'a basılınca çalışır; varsayılanı düzenlemedir.</summary>
+    protected virtual void SatiraCiftTiklandi() => SeciliyiDuzenle();
+
     /// <summary>Odaktaki satırın kaydı; grup satırı ya da boş tabloda kullanıcıyı uyarıp null döner.</summary>
     protected T? SeciliKayit<T>() where T : class
     {
@@ -133,7 +130,8 @@ public class ListeFormu : XtraForm
     protected bool Onayla(string mesaj) =>
         XtraMessageBox.Show(this, mesaj, "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
 
-    protected void VeriDegistiBildir() => VeriDegisti?.Invoke(this, EventArgs.Empty);
+    /// <summary>Ana forma ve açık diğer ekranlara veri değiştiğini haber verir.</summary>
+    protected void VeriDegistiBildir() => VeriOlaylari.Bildir(this);
 
     /// <summary>
     /// Bir işlemi çalıştırır; kural ihlallerini uyarı, beklenmeyen hataları hata mesajı olarak gösterir.
@@ -155,18 +153,20 @@ public class ListeFormu : XtraForm
         }
     }
 
-    private static SimpleButton Buton(Control ebeveyn, string yazi, string simge, ref int x)
+    /// <summary>Üst panele, öncekilerin sağına bir buton ekler.</summary>
+    protected SimpleButton ButonEkle(string yazi, string simge, Action islem)
     {
         var buton = new SimpleButton
         {
             Text = yazi,
-            Location = new Point(x, 10),
+            Location = new Point(_sonrakiButonX, 10),
             Size = new Size(110, 32)
         };
         buton.ImageOptions.SvgImage = Simgeler.Getir(simge);
         buton.ImageOptions.SvgImageSize = new Size(16, 16);
-        ebeveyn.Controls.Add(buton);
-        x += buton.Width + 8;
+        buton.Click += (_, _) => Guvenli(islem);
+        _ustPanel.Controls.Add(buton);
+        _sonrakiButonX += buton.Width + 8;
         return buton;
     }
 }

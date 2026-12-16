@@ -18,6 +18,9 @@ public partial class AnaForm : RibbonForm
         InitializeComponent();
         bsiTarih.Caption = DateTime.Now.ToString("dd MMMM yyyy, dddd");
         SimgeleriYukle();
+
+        VeriOlaylari.Degisti += VeriDegisti;
+        FormClosed += (_, _) => VeriOlaylari.Degisti -= VeriDegisti;
     }
 
     /// <summary>Durum çubuğunda veritabanındaki kayıt sayılarını gösterir.</summary>
@@ -54,11 +57,10 @@ public partial class AnaForm : RibbonForm
 
     private void bbiOyuncular_ItemClick(object sender, ItemClickEventArgs e) => FormuAc<OyuncularFormu>();
 
-    /// <summary>
-    /// Bir liste ekranını sekme olarak açar; zaten açıksa ona geçer. Ekrandaki bir değişiklik
-    /// durum çubuğunu ve açık diğer ekranları günceller (örn. takım silinince Oyuncular listesi).
-    /// </summary>
-    private void FormuAc<TForm>() where TForm : ListeFormu, new()
+    private void bbiTurnuvalar_ItemClick(object sender, ItemClickEventArgs e) => FormuAc<TurnuvalarFormu>();
+
+    /// <summary>Bir ekranı sekme olarak açar; zaten açıksa ona geçer.</summary>
+    private void FormuAc<TForm>() where TForm : Form, new()
     {
         var acik = MdiChildren.OfType<TForm>().FirstOrDefault();
         if (acik is not null)
@@ -67,14 +69,26 @@ public partial class AnaForm : RibbonForm
             return;
         }
 
-        var form = new TForm { MdiParent = this };
-        form.VeriDegisti += (gonderen, _) =>
+        new TForm { MdiParent = this }.Show();
+    }
+
+    /// <summary>
+    /// Bir ekranda veri değişince durum çubuğunu ve açık diğer ekranları günceller
+    /// (örn. takım silinince Oyuncular listesi, turnuva silinince onun fikstür sekmesi).
+    /// </summary>
+    private void VeriDegisti(object? gonderen, EventArgs e)
+    {
+        try
         {
             VeritabaniDurumunuGoster(VeritabaniServisi.Ozet());
-            foreach (var diger in MdiChildren.OfType<ListeFormu>().Where(f => f != gonderen))
-                diger.VerileriYenile();
-        };
-        form.Show();
+            foreach (var ekran in MdiChildren.OfType<IYenilenebilir>().Where(f => f != gonderen).ToList())
+                ekran.VerileriYenile();
+        }
+        catch (Exception ex)
+        {
+            XtraMessageBox.Show(this, "Ekranlar yenilenemedi:\n\n" + ex.Message, "Hata",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     /// <summary>

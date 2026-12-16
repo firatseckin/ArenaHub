@@ -63,6 +63,8 @@ Bağımlılık yönü: `UI → Business → DataAccess → Entities`
 
 - **Oyunlar, Takımlar, Oyuncular:** Ribbon menüden sekme olarak açılır. DevExpress tablosunda arama paneli, oyun ve takıma göre gruplama, çift tıklayarak düzenleme ve Delete tuşuyla silme var.
 - **Takım rozetleri:** Logosu yüklenmemiş takımlar için kısaltma ve rozet renginden otomatik yuvarlak rozet çizilir. İsteyen takım düzenleme penceresinden kendi logosunu yükleyebilir.
+- **Turnuvalar:** Yeni turnuva penceresinde oyun, format (lig, rövanşlı lig ya da 4/8/16 takımlı eleme), başlangıç tarihi, ödül havuzu ve katılacak takımlar seçilir. Takımların sırası tohum sırasıdır; istenirse eşleşmeler kurayla belirlenir. Kaydedince fikstür otomatik üretilir: ligde herkes herkesle (çember yöntemi), elemede güçlüler ancak ileri turlarda karşılaşacak şekilde (1-8, 4-5, 2-7, 3-6). Her tur bir gün, maçlar 18:00'de.
+- **Fikstür:** Turnuvaya çift tıklayınca kendi sekmesinde açılır. Maçlar hafta ya da tur adına göre gruplanır (3. Hafta, Çeyrek Final, Final…), yanda tohum sırasıyla katılımcılar görünür. Başlangıç tarihi değiştirilirse oynanmamış maçlar da kayar.
 - **Doğrulama:** Kurallara aykırı bir giriş yapıldığında hata mesajı ilgili alanın yanında gösterilir. Örneğin aynı oyunda aynı takım adı, kadronun dolu olması (asıl oyuncu sayısı + 2 yedek) ya da turnuvadaki bir takımı silmeye çalışmak.
 
 ## Yol Haritası
@@ -70,7 +72,7 @@ Bağımlılık yönü: `UI → Business → DataAccess → Entities`
 - [x] Proje iskeleti ve katmanlı yapı
 - [x] Varlık sınıfları ve veritabanı
 - [x] Oyun / Takım / Oyuncu ekranları
-- [ ] Turnuva oluşturma ve fikstür
+- [x] Turnuva oluşturma ve fikstür
 - [ ] Maç sonuçları ve puan tablosu
 - [ ] AI Spiker
 - [ ] Grafikler ve PDF rapor

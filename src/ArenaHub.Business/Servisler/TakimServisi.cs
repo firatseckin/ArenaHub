@@ -43,6 +43,6 @@ public class TakimServisi : CrudServisi<Takim>
     {
         int turnuvaSayisi = db.TurnuvaTakimlari.Count(tt => tt.TakimId == takim.Id);
         if (turnuvaSayisi > 0)
-            throw new DogrulamaHatasi($"{takim.Ad} {turnuvaSayisi} turnuvada yer alıyor, silinemez. Önce turnuvadan çıkarın.");
+            throw new DogrulamaHatasi($"{takim.Ad} {turnuvaSayisi} turnuvada yer alıyor, silinemez. Önce o turnuvaları silin.");
     }
 }

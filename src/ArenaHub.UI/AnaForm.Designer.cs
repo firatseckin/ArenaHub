@@ -99,7 +99,7 @@ partial class AnaForm
         bbiTurnuvalar.Id = 4;
         bbiTurnuvalar.Name = "bbiTurnuvalar";
         bbiTurnuvalar.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
-        bbiTurnuvalar.ItemClick += HenuzHazirDegil;
+        bbiTurnuvalar.ItemClick += bbiTurnuvalar_ItemClick;
         // 
         // bbiMaclar
         // 

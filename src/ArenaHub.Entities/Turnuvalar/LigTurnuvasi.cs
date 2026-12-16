@@ -12,6 +12,8 @@ public class LigTurnuvasi : Turnuva
 
     public override string FormatAdi => CiftDevreli ? "Lig (çift devre)" : "Lig";
 
+    public override string TurAdi(int tur) => $"{tur}. Hafta";
+
     public override bool TakimSayisiUygunMu(int takimSayisi, out string? neden)
     {
         if (takimSayisi < 3)

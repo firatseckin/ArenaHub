@@ -43,6 +43,9 @@ public abstract class Turnuva : BaseEntity
     /// <summary>Arayüzde gösterilen format adı.</summary>
     public abstract string FormatAdi { get; }
 
+    /// <summary>Turun ekranda görünen adı (lig: "3. Hafta", eleme: "Yarı Final").</summary>
+    public abstract string TurAdi(int tur);
+
     /// <summary>Bu turnuva türünün verilen takım sayısıyla oynanıp oynanamayacağını söyler.</summary>
     public abstract bool TakimSayisiUygunMu(int takimSayisi, out string? neden);
 
