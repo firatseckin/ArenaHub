@@ -18,12 +18,20 @@ public static class VeritabaniServisi
         using var db = new ArenaHubContext();
         db.Database.Migrate();
         bool eklendi = OrnekVeri.Ekle(db);
-
-        return new VeritabaniOzeti(
-            db.Oyunlar.Count(),
-            db.Takimlar.Count(),
-            db.Oyuncular.Count(),
-            db.Turnuvalar.Count(),
-            eklendi);
+        return OzetOlustur(db, eklendi);
     }
+
+    /// <summary>Güncel kayıt sayıları (ekranlarda değişiklik olunca durum çubuğu için).</summary>
+    public static VeritabaniOzeti Ozet()
+    {
+        using var db = new ArenaHubContext();
+        return OzetOlustur(db, false);
+    }
+
+    private static VeritabaniOzeti OzetOlustur(ArenaHubContext db, bool ornekVeriEklendi) => new(
+        db.Oyunlar.Count(),
+        db.Takimlar.Count(),
+        db.Oyuncular.Count(),
+        db.Turnuvalar.Count(),
+        ornekVeriEklendi);
 }

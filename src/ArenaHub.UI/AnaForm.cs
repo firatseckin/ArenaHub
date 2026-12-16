@@ -1,5 +1,6 @@
 using ArenaHub.Business;
-using DevExpress.Images;
+using ArenaHub.UI.Formlar;
+using ArenaHub.UI.Yardimcilar;
 using DevExpress.XtraBars;
 using DevExpress.XtraBars.Ribbon;
 using DevExpress.XtraEditors;
@@ -45,18 +46,35 @@ public partial class AnaForm : RibbonForm
         SimgeAta(bbiRaporlar, "business objects/bo_report.svg");
     }
 
-    private static void SimgeAta(BarItem item, string yol)
+    private static void SimgeAta(BarItem item, string yol) => item.ImageOptions.SvgImage = Simgeler.Getir(yol);
+
+    private void bbiOyunlar_ItemClick(object sender, ItemClickEventArgs e) => FormuAc<OyunlarFormu>();
+
+    private void bbiTakimlar_ItemClick(object sender, ItemClickEventArgs e) => FormuAc<TakimlarFormu>();
+
+    private void bbiOyuncular_ItemClick(object sender, ItemClickEventArgs e) => FormuAc<OyuncularFormu>();
+
+    /// <summary>
+    /// Bir liste ekranını sekme olarak açar; zaten açıksa ona geçer. Ekrandaki bir değişiklik
+    /// durum çubuğunu ve açık diğer ekranları günceller (örn. takım silinince Oyuncular listesi).
+    /// </summary>
+    private void FormuAc<TForm>() where TForm : ListeFormu, new()
     {
-        try
+        var acik = MdiChildren.OfType<TForm>().FirstOrDefault();
+        if (acik is not null)
         {
-            item.ImageOptions.SvgImage =
-                ImageResourceCache.Default.GetSvgImage("svgimages/" + yol)
-                ?? ImageResourceCache.Default.GetSvgImage("svgimages/" + yol.Replace(" ", "%20"));
+            acik.Activate();
+            return;
         }
-        catch (Exception)
+
+        var form = new TForm { MdiParent = this };
+        form.VeriDegisti += (gonderen, _) =>
         {
-            // Simge bulunamazsa buton simgesiz gösterilir; uygulamanın çalışmasını engellemez.
-        }
+            VeritabaniDurumunuGoster(VeritabaniServisi.Ozet());
+            foreach (var diger in MdiChildren.OfType<ListeFormu>().Where(f => f != gonderen))
+                diger.VerileriYenile();
+        };
+        form.Show();
     }
 
     /// <summary>

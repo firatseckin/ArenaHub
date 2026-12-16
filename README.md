@@ -59,11 +59,17 @@ Bağımlılık yönü: `UI → Business → DataAccess → Entities`
 
 > Örnek verideki takım ve oyuncu isimleri gerçek takımlara gönderme yapan kurgusal isimlerdir, hiçbir kurumla bağlantısı yoktur.
 
+## Ekranlar
+
+- **Oyunlar, Takımlar, Oyuncular:** Ribbon menüden sekme olarak açılır. DevExpress tablosunda arama paneli, oyun ve takıma göre gruplama, çift tıklayarak düzenleme ve Delete tuşuyla silme var.
+- **Takım rozetleri:** Logosu yüklenmemiş takımlar için kısaltma ve rozet renginden otomatik yuvarlak rozet çizilir. İsteyen takım düzenleme penceresinden kendi logosunu yükleyebilir.
+- **Doğrulama:** Kurallara aykırı bir giriş yapıldığında hata mesajı ilgili alanın yanında gösterilir. Örneğin aynı oyunda aynı takım adı, kadronun dolu olması (asıl oyuncu sayısı + 2 yedek) ya da turnuvadaki bir takımı silmeye çalışmak.
+
 ## Yol Haritası
 
 - [x] Proje iskeleti ve katmanlı yapı
 - [x] Varlık sınıfları ve veritabanı
-- [ ] Oyun / Takım / Oyuncu ekranları
+- [x] Oyun / Takım / Oyuncu ekranları
 - [ ] Turnuva oluşturma ve fikstür
 - [ ] Maç sonuçları ve puan tablosu
 - [ ] AI Spiker

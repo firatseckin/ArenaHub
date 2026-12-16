@@ -75,7 +75,7 @@ partial class AnaForm
         bbiOyunlar.Id = 1;
         bbiOyunlar.Name = "bbiOyunlar";
         bbiOyunlar.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
-        bbiOyunlar.ItemClick += HenuzHazirDegil;
+        bbiOyunlar.ItemClick += bbiOyunlar_ItemClick;
         // 
         // bbiTakimlar
         // 
@@ -83,7 +83,7 @@ partial class AnaForm
         bbiTakimlar.Id = 2;
         bbiTakimlar.Name = "bbiTakimlar";
         bbiTakimlar.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
-        bbiTakimlar.ItemClick += HenuzHazirDegil;
+        bbiTakimlar.ItemClick += bbiTakimlar_ItemClick;
         // 
         // bbiOyuncular
         // 
@@ -91,7 +91,7 @@ partial class AnaForm
         bbiOyuncular.Id = 3;
         bbiOyuncular.Name = "bbiOyuncular";
         bbiOyuncular.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
-        bbiOyuncular.ItemClick += HenuzHazirDegil;
+        bbiOyuncular.ItemClick += bbiOyuncular_ItemClick;
         // 
         // bbiTurnuvalar
         // 
