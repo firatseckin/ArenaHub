@@ -14,7 +14,7 @@ namespace ArenaHub.UI.Formlar;
 
 /// <summary>
 /// Bir turnuvanın fikstür ekranı: üstte turnuva bilgileri, solda turlara göre gruplanmış maçlar,
-/// sağda tohum sırasıyla katılımcılar. Her turnuva kendi sekmesinde açılır.
+/// sağda lig için puan durumu, eleme için tohum sırasıyla katılımcılar. Her turnuva kendi sekmesinde açılır.
 /// </summary>
 public class FiksturFormu : XtraForm, IYenilenebilir
 {
@@ -27,8 +27,10 @@ public class FiksturFormu : XtraForm, IYenilenebilir
     private readonly LabelControl _lblBilgi = new();
     private readonly GridControl _izgaraMaclar = new() { Dock = DockStyle.Fill };
     private readonly GridView _gvMaclar;
+    private readonly GroupControl _sagGrup = new() { Dock = DockStyle.Fill };
     private readonly GridControl _izgaraTakimlar = new() { Dock = DockStyle.Fill };
     private readonly GridView _gvTakimlar;
+    private readonly PuanTablosuIzgarasi _puanTablosu = new(RozetBoyutu) { Dock = DockStyle.Fill };
     private Turnuva? _turnuva;
 
     private FiksturFormu(int turnuvaId)
@@ -51,22 +53,30 @@ public class FiksturFormu : XtraForm, IYenilenebilir
         _ust.Controls.Add(_lblBilgi);
         BasligiYerlestir();
 
-        var maclarGrubu = new GroupControl { Text = "Maçlar", Dock = DockStyle.Fill };
+        var macButonlari = new PanelControl { Dock = DockStyle.Top, Height = 44, BorderStyle = BorderStyles.NoBorder };
+        var btnSonuc = Buton(macButonlari, "Sonuç gir", Simgeler.Onayla, 6);
+        var btnSil = Buton(macButonlari, "Sonucu sil", Simgeler.Sil, btnSonuc.Right + 8);
+        btnSonuc.Click += (_, _) => Islem.Guvenli(this, SeciliMacaSonucGir);
+        btnSil.Click += (_, _) => Islem.Guvenli(this, SeciliMacinSonucunuSil);
+
+        var maclarGrubu = new GroupControl { Text = "Maçlar  (sonuç girmek için maça çift tıklayın)", Dock = DockStyle.Fill };
         maclarGrubu.Controls.Add(_izgaraMaclar);
-        var takimlarGrubu = new GroupControl { Text = "Katılımcılar (tohum sırası)", Dock = DockStyle.Fill };
-        takimlarGrubu.Controls.Add(_izgaraTakimlar);
+        maclarGrubu.Controls.Add(macButonlari);
+
+        _sagGrup.Controls.Add(_puanTablosu);
+        _sagGrup.Controls.Add(_izgaraTakimlar);
 
         var bolme = new SplitContainerControl { Dock = DockStyle.Fill, FixedPanel = SplitFixedPanel.Panel2 };
         bolme.Panel1.Controls.Add(maclarGrubu);
-        bolme.Panel2.Controls.Add(takimlarGrubu);
+        bolme.Panel2.Controls.Add(_sagGrup);
 
         Controls.Add(bolme);
         Controls.Add(_ust);
 
         Load += (_, _) =>
         {
-            bolme.SplitterPosition = 360;
-            Guvenli(VerileriYenile);
+            bolme.SplitterPosition = 520;
+            Islem.Guvenli(this, VerileriYenile);
         };
     }
 
@@ -87,6 +97,8 @@ public class FiksturFormu : XtraForm, IYenilenebilir
 
     public void VerileriYenile()
     {
+        int? seciliMac = (_gvMaclar.GetFocusedRow() as MacSatiri)?.Id;
+
         _turnuva = _servis.DetayGetir(_turnuvaId);
         if (_turnuva is null)
         {
@@ -96,14 +108,19 @@ public class FiksturFormu : XtraForm, IYenilenebilir
         }
 
         var t = _turnuva;
+        var puanDurumu = t is LigTurnuvasi lig
+            ? lig.PuanDurumuHesapla(lig.Katilimcilar.Select(k => k.Takim), lig.Maclar)
+            : null;
+        var sampiyon = MacServisi.Sampiyon(t, puanDurumu);
+
         Text = $"Fikstür: {t.Ad}";
         _lblBaslik.Text = t.Ad;
-
         int oynanan = t.Maclar.Count(m => m.Durum == MacDurumu.Oynandi);
         _lblBilgi.Text =
             $"<b>{t.Oyun.Ad}</b>  •  {t.FormatAdi}  •  {t.Katilimcilar.Count} takım  •  " +
             $"{t.BaslangicTarihi:dd MMMM yyyy}  •  Ödül: {t.OdulHavuzu.ToString(Metinler.ParaBicimi)}  •  " +
-            $"{Metinler.Durum(t.Durum)}  •  Oynanan maç: {oynanan} / {t.Maclar.Count}";
+            $"{Metinler.Durum(t.Durum)}  •  Oynanan maç: {oynanan} / {t.Maclar.Count}" +
+            (sampiyon is null ? string.Empty : $"  •  <color=255,193,7><b>Şampiyon: {sampiyon.Ad}</b></color>");
         BasligiYerlestir();
 
         _izgaraMaclar.DataSource = t.Maclar
@@ -118,14 +135,62 @@ public class FiksturFormu : XtraForm, IYenilenebilir
                 m.Durum == MacDurumu.Oynandi ? $"{m.Skor1} - {m.Skor2}" : "vs",
                 m.Takim2.Ad,
                 RozetCizici.TakimLogosu(m.Takim2, RozetBoyutu),
-                Metinler.Durum(m.Durum)))
+                Metinler.Durum(m.Durum),
+                m.Kazanan is null ? 0 : m.Kazanan.Id == m.Takim1Id ? 1 : 2))
             .ToList();
         _gvMaclar.ExpandAllGroups();
+        if (seciliMac is int id)
+            MacaOdaklan(id);
 
-        _izgaraTakimlar.DataSource = t.Katilimcilar
-            .OrderBy(k => k.Sira)
-            .Select(k => new KatilimciSatiri(k.Sira, RozetCizici.TakimLogosu(k.Takim, RozetBoyutu), k.Takim.Ad, k.Takim.Kisaltma))
-            .ToList();
+        // Lig için puan durumu, eleme için tohum sırasıyla katılımcılar.
+        bool ligMi = puanDurumu is not null;
+        _puanTablosu.Visible = ligMi;
+        _izgaraTakimlar.Visible = !ligMi;
+        _sagGrup.Text = ligMi ? "Puan durumu" : "Katılımcılar (tohum sırası)";
+        if (puanDurumu is not null)
+        {
+            _puanTablosu.Goster(puanDurumu);
+        }
+        else
+        {
+            _izgaraTakimlar.DataSource = t.Katilimcilar
+                .OrderBy(k => k.Sira)
+                .Select(k => new KatilimciSatiri(k.Sira, RozetCizici.TakimLogosu(k.Takim, RozetBoyutu), k.Takim.Ad, k.Takim.Kisaltma))
+                .ToList();
+        }
+    }
+
+    private void SeciliMacaSonucGir()
+    {
+        if (SeciliMac() is { } mac)
+            SonucIslemleri.SonucGir(this, mac.Id, VerileriYenile);
+    }
+
+    private void SeciliMacinSonucunuSil()
+    {
+        if (SeciliMac() is { } mac)
+            SonucIslemleri.SonucuSil(this, mac.Id, $"{mac.Takim1} - {mac.Takim2}", _turnuva is ElemeTurnuvasi, VerileriYenile);
+    }
+
+    private MacSatiri? SeciliMac()
+    {
+        if (_gvMaclar.GetFocusedRow() is MacSatiri mac)
+            return mac;
+
+        XtraMessageBox.Show(this, "Önce listeden bir maç seçin.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+        return null;
+    }
+
+    private void MacaOdaklan(int macId)
+    {
+        for (int i = 0; i < _gvMaclar.DataRowCount; i++)
+        {
+            if ((_gvMaclar.GetRow(i) as MacSatiri)?.Id == macId)
+            {
+                _gvMaclar.FocusedRowHandle = i;
+                return;
+            }
+        }
     }
 
     /// <summary>Başlık ve bilgi satırını alt alta dizer; yazı tipi ve ekran ölçeği ne olursa olsun çakışmazlar.</summary>
@@ -182,6 +247,30 @@ public class FiksturFormu : XtraForm, IYenilenebilir
             var gun = _turnuva.Maclar.FirstOrDefault(m => m.Tur == no)?.Tarih;
             e.DisplayText = gun is null ? _turnuva.TurAdi(no) : $"{_turnuva.TurAdi(no)}  •  {gun:dd MMMM dddd}";
         };
+
+        // Kazanan takımın adı kalın yazılır.
+        _gvMaclar.RowCellStyle += (_, e) =>
+        {
+            if (_gvMaclar.GetRow(e.RowHandle) is not MacSatiri { Kazanan: > 0 } mac)
+                return;
+            if ((e.Column.FieldName == nameof(MacSatiri.Takim1) && mac.Kazanan == 1) ||
+                (e.Column.FieldName == nameof(MacSatiri.Takim2) && mac.Kazanan == 2))
+                e.Appearance.FontStyleDelta = FontStyle.Bold;
+        };
+
+        _gvMaclar.DoubleClick += (_, _) =>
+        {
+            var vurus = _gvMaclar.CalcHitInfo(_izgaraMaclar.PointToClient(MousePosition));
+            if (vurus.InRow && _gvMaclar.IsDataRow(vurus.RowHandle))
+                Islem.Guvenli(this, SeciliMacaSonucGir);
+        };
+        _gvMaclar.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Enter)
+                Islem.Guvenli(this, SeciliMacaSonucGir);
+            else if (e.KeyCode == Keys.Delete)
+                Islem.Guvenli(this, SeciliMacinSonucunuSil);
+        };
     }
 
     private void TakimTablosunuHazirla()
@@ -196,6 +285,15 @@ public class FiksturFormu : XtraForm, IYenilenebilir
         _gvTakimlar.Columns.AddVisible(nameof(KatilimciSatiri.Takim), "Takım");
         var kisaltma = _gvTakimlar.Columns.AddVisible(nameof(KatilimciSatiri.Kisaltma), "Kısa");
         kisaltma.Width = 60;
+    }
+
+    private static SimpleButton Buton(Control panel, string yazi, string simge, int x)
+    {
+        var buton = new SimpleButton { Text = yazi, Location = new Point(x, 6), Size = new Size(120, 32) };
+        buton.ImageOptions.SvgImage = Simgeler.Getir(simge);
+        buton.ImageOptions.SvgImageSize = new Size(16, 16);
+        panel.Controls.Add(buton);
+        return buton;
     }
 
     private static void TabloAyarlari(GridView gorunum)
@@ -227,22 +325,10 @@ public class FiksturFormu : XtraForm, IYenilenebilir
         sutun.OptionsFilter.AllowFilter = false;
     }
 
-    private void Guvenli(Action islem)
-    {
-        try
-        {
-            islem();
-        }
-        catch (Exception ex)
-        {
-            XtraMessageBox.Show(this, "Fikstür yüklenemedi:\n\n" + ex.Message, "Hata",
-                MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-    }
-
+    /// <summary>Kazanan: 0 = yok / oynanmadı, 1 = Takım 1, 2 = Takım 2.</summary>
     public sealed record MacSatiri(
         int Id, int Tur, int EslesmeNo, DateTime? Tarih,
-        Image Rozet1, string Takim1, string Skor, string Takim2, Image Rozet2, string Durum);
+        Image Rozet1, string Takim1, string Skor, string Takim2, Image Rozet2, string Durum, int Kazanan);
 
     public sealed record KatilimciSatiri(int Sira, Image Rozet, string Takim, string Kisaltma);
 }

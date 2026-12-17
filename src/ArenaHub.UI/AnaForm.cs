@@ -59,6 +59,10 @@ public partial class AnaForm : RibbonForm
 
     private void bbiTurnuvalar_ItemClick(object sender, ItemClickEventArgs e) => FormuAc<TurnuvalarFormu>();
 
+    private void bbiMaclar_ItemClick(object sender, ItemClickEventArgs e) => FormuAc<MaclarFormu>();
+
+    private void bbiPuanTablosu_ItemClick(object sender, ItemClickEventArgs e) => FormuAc<PuanTablosuFormu>();
+
     /// <summary>Bir ekranı sekme olarak açar; zaten açıksa ona geçer.</summary>
     private void FormuAc<TForm>() where TForm : Form, new()
     {

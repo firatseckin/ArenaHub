@@ -16,7 +16,7 @@ public class TurnuvalarFormu : ListeFormu
     {
         Text = "Turnuvalar";
         BtnDuzenle.Text = "Bilgiler";
-        ButonEkle("Fikstür", "icon builder/actions_calendar.svg", FiksturuAc);
+        ButonEkle("Fikstür", Simgeler.Takvim, FiksturuAc);
 
         Gorunum.Columns.AddVisible(nameof(Turnuva.Ad), "Turnuva");
         Gorunum.Columns.AddVisible(nameof(Turnuva.FormatAdi), "Format");

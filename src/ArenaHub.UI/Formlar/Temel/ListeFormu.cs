@@ -153,6 +153,18 @@ public class ListeFormu : XtraForm, IYenilenebilir
         }
     }
 
+    /// <summary>Bu ekranda gerekmeyen bir butonu kaldırır, kalanları sola kaydırır.</summary>
+    protected void ButonuKaldir(SimpleButton buton)
+    {
+        _ustPanel.Controls.Remove(buton);
+        _sonrakiButonX = 8;
+        foreach (var kalan in _ustPanel.Controls.OfType<SimpleButton>().OrderBy(b => b.Left))
+        {
+            kalan.Left = _sonrakiButonX;
+            _sonrakiButonX += kalan.Width + 8;
+        }
+    }
+
     /// <summary>Üst panele, öncekilerin sağına bir buton ekler.</summary>
     protected SimpleButton ButonEkle(string yazi, string simge, Action islem)
     {

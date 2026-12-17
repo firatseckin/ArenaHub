@@ -107,7 +107,7 @@ partial class AnaForm
         bbiMaclar.Id = 5;
         bbiMaclar.Name = "bbiMaclar";
         bbiMaclar.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
-        bbiMaclar.ItemClick += HenuzHazirDegil;
+        bbiMaclar.ItemClick += bbiMaclar_ItemClick;
         // 
         // bbiPuanTablosu
         // 
@@ -115,7 +115,7 @@ partial class AnaForm
         bbiPuanTablosu.Id = 6;
         bbiPuanTablosu.Name = "bbiPuanTablosu";
         bbiPuanTablosu.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
-        bbiPuanTablosu.ItemClick += HenuzHazirDegil;
+        bbiPuanTablosu.ItemClick += bbiPuanTablosu_ItemClick;
         // 
         // bbiAiSpiker
         // 
