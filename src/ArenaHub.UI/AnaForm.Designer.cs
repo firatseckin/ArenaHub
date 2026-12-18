@@ -123,7 +123,7 @@ partial class AnaForm
         bbiAiSpiker.Id = 7;
         bbiAiSpiker.Name = "bbiAiSpiker";
         bbiAiSpiker.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonItemStyles.Large;
-        bbiAiSpiker.ItemClick += HenuzHazirDegil;
+        bbiAiSpiker.ItemClick += bbiAiSpiker_ItemClick;
         // 
         // bbiRaporlar
         // 

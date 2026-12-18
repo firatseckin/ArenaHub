@@ -56,8 +56,10 @@ public class FiksturFormu : XtraForm, IYenilenebilir
         var macButonlari = new PanelControl { Dock = DockStyle.Top, Height = 44, BorderStyle = BorderStyles.NoBorder };
         var btnSonuc = Buton(macButonlari, "Sonuç gir", Simgeler.Onayla, 6);
         var btnSil = Buton(macButonlari, "Sonucu sil", Simgeler.Sil, btnSonuc.Right + 8);
+        var btnSpiker = Buton(macButonlari, "AI Spiker", Simgeler.Mikrofon, btnSil.Right + 8);
         btnSonuc.Click += (_, _) => Islem.Guvenli(this, SeciliMacaSonucGir);
         btnSil.Click += (_, _) => Islem.Guvenli(this, SeciliMacinSonucunuSil);
+        btnSpiker.Click += (_, _) => Islem.Guvenli(this, SeciliMaciSpikerdaAc);
 
         var maclarGrubu = new GroupControl { Text = "Maçlar  (sonuç girmek için maça çift tıklayın)", Dock = DockStyle.Fill };
         maclarGrubu.Controls.Add(_izgaraMaclar);
@@ -170,6 +172,16 @@ public class FiksturFormu : XtraForm, IYenilenebilir
     {
         if (SeciliMac() is { } mac)
             SonucIslemleri.SonucuSil(this, mac.Id, $"{mac.Takim1} - {mac.Takim2}", _turnuva is ElemeTurnuvasi, VerileriYenile);
+    }
+
+    private void SeciliMaciSpikerdaAc()
+    {
+        if (SeciliMac() is not { } mac)
+            return;
+        if (mac.Durum != Metinler.Durum(MacDurumu.Oynandi))
+            throw new DogrulamaHatasi("AI Spiker özeti için önce bu maçın sonucunu girin.");
+
+        AiSpikerFormu.Ac(MdiParent, mac.Id);
     }
 
     private MacSatiri? SeciliMac()

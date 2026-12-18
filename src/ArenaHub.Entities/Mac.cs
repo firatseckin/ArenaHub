@@ -52,6 +52,11 @@ public class Mac : BaseEntity
             throw new InvalidOperationException("Sonuç girmek için maçın turnuvası yüklenmiş olmalı.");
 
         Turnuva.SonucuDogrula(skor1, skor2);
+
+        // Skor değişirse eski AI özeti artık yanlış olur.
+        if (Durum == MacDurumu.Oynandi && (Skor1 != skor1 || Skor2 != skor2))
+            AiOzet = null;
+
         Skor1 = skor1;
         Skor2 = skor2;
         Durum = MacDurumu.Oynandi;

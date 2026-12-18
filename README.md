@@ -59,6 +59,14 @@ Bağımlılık yönü: `UI → Business → DataAccess → Entities`
 
 > Örnek verideki takım ve oyuncu isimleri gerçek takımlara gönderme yapan kurgusal isimlerdir, hiçbir kurumla bağlantısı yoktur.
 
+## AI Spiker kurulumu (Gemini API)
+
+1. https://aistudio.google.com/apikey adresinden ücretsiz bir Gemini API anahtarı alın.
+2. Uygulamada **AI Spiker → Ayarlar** penceresine anahtarı yapıştırın ve bir model seçin (varsayılan `gemini-3.6-flash`; kota hatası alırsanız `gemini-3.5-flash-lite` deneyin).
+3. Anahtar yalnızca o bilgisayarda `%APPDATA%\ArenaHub\ayarlar.json` dosyasında saklanır. Proje klasöründe olmadığı için repoya hiçbir zaman girmez.
+
+İstek `HttpClient` ile Gemini REST API'sine (`generateContent`) atılır; anahtar adres satırında değil `x-goog-api-key` başlığında gider. Yapay zekâ servisi `IYapayZekaServisi` arayüzünün arkasındadır, bu sayede başka bir sağlayıcı ya da testlerde sahte bir servis kullanılabilir.
+
 ## Ekranlar
 
 - **Oyunlar, Takımlar, Oyuncular:** Ribbon menüden sekme olarak açılır. DevExpress tablosunda arama paneli, oyun ve takıma göre gruplama, çift tıklayarak düzenleme ve Delete tuşuyla silme var.
@@ -68,6 +76,7 @@ Bağımlılık yönü: `UI → Business → DataAccess → Entities`
 - **Sonuç girişi:** Fikstürde ya da Maçlar ekranında maça çift tıklanınca skor girilir. Ligde puan durumu anında güncellenir (galibiyet 3, beraberlik 1 puan; sıralama puan, averaj, alınan harita). Elemede beraberlik kabul edilmez; bir turun tüm maçları bitince kazananlardan sonraki tur kendiliğinden oluşur, final oynanınca turnuva tamamlanır ve şampiyon gösterilir. Sonraki turu oynanmış bir maçın kazananı değiştirilemez.
 - **Maçlar:** Tüm turnuvaların maçları tek listede, turnuvaya göre gruplu.
 - **Puan Tablosu:** Lig turnuvası seçilip güncel tablo görülür; başka bir ekranda sonuç girilince kendini yeniler.
+- **AI Spiker:** Oynanmış bir maç seçilip "Özet üret"e basılınca Google Gemini o maç için Türkçe, spiker ağzından kısa bir özet yazar. İsteme takımlar, kadrolar, skor, tur ve turnuvadaki anlamı (puan durumu, sonraki tur ya da şampiyonluk) eklenir; model verilmeyen istatistik uydurmaması için yönlendirilir. Özet maça kaydedilir, elle düzeltilebilir; skor değişirse eski özet silinir. Fikstürdeki "AI Spiker" düğmesi seçili maçı doğrudan bu ekranda açar.
 - **Doğrulama:** Kurallara aykırı bir giriş yapıldığında hata mesajı ilgili alanın yanında gösterilir. Örneğin aynı oyunda aynı takım adı, kadronun dolu olması (asıl oyuncu sayısı + 2 yedek) ya da turnuvadaki bir takımı silmeye çalışmak.
 
 ## Yol Haritası
@@ -77,7 +86,7 @@ Bağımlılık yönü: `UI → Business → DataAccess → Entities`
 - [x] Oyun / Takım / Oyuncu ekranları
 - [x] Turnuva oluşturma ve fikstür
 - [x] Maç sonuçları ve puan tablosu
-- [ ] AI Spiker
+- [x] AI Spiker
 - [ ] Grafikler ve PDF rapor
 
 ## Yapay Zekâ Araçlarının Kullanımı

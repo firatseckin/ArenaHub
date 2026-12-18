@@ -84,6 +84,16 @@ public class MacServisi
         db.SaveChanges();
     }
 
+    /// <summary>AI Spiker'ın yazdığı (ya da kullanıcının düzelttiği) özeti maça kaydeder; boş metin özeti siler.</summary>
+    public void AiOzetiKaydet(int macId, string? ozet)
+    {
+        using var db = new ArenaHubContext();
+        var mac = db.Maclar.Find(macId)
+            ?? throw new DogrulamaHatasi("Maç bulunamadı; turnuvası silinmiş olabilir.");
+        mac.AiOzet = string.IsNullOrWhiteSpace(ozet) ? null : ozet.Trim();
+        db.SaveChanges();
+    }
+
     /// <summary>Lig turnuvasının güncel puan tablosu.</summary>
     public List<PuanSatiri> PuanDurumu(int turnuvaId)
     {
